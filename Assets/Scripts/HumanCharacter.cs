@@ -10,6 +10,9 @@ public class HumanCharacter : MonoBehaviour
     [Header("Behavior Configuration")]
     [SerializeField] float behaviorRefreshTime;
 
+    [Header("Collision Control")]
+    [SerializeField] LayerMask excludedZombieLayers;
+
     int characterBehavior;
     bool isZombie;
 
@@ -17,7 +20,7 @@ public class HumanCharacter : MonoBehaviour
     DetectionRadius detectionRadius;
     Transform characterTransform;
 
-    IEnumerator CharacterBehavior()
+    IEnumerator CharacterBehavior() // Act according to current behavior and if it is a Zombie or not
     {
         switch (characterBehavior)
         {
@@ -35,23 +38,23 @@ public class HumanCharacter : MonoBehaviour
             case 0:
                 yield return new WaitForSeconds(behaviorRefreshTime);
                 StartCoroutine(CharacterBehavior());
-                Debug.Log("Reset Behavior");
                 break;
 
             case 1:
                 break;
         }
 
-        void Wander()
+        void Wander() // Set position target at a random position inside the playable scene when current behavior is 0
         {
             if (characterBehavior == 0)
             {
                 navAgent.StopFollowingMovingTarget();
+                StopCoroutine(CharacterBehavior());
                 navAgent.SetTarget(new Vector3(Random.Range(-xPositionLimit, xPositionLimit), Random.Range(-yPositionLimit, yPositionLimit), 0));
             }           
         }
 
-        void SecondBehavior()
+        void SecondBehavior() // Action to realize when current behavior is 1, either Flee or Chase if current character is a Zombie or not
         {
             switch (isZombie)
             {
@@ -65,34 +68,37 @@ public class HumanCharacter : MonoBehaviour
             }
         }
 
-        void Flee()
+        void Flee() // If the character is a Human, flee from danger
         {
             navAgent.SetMovingTarget(characterTransform, -1);
-            //Debug.Log("Flee");
         }
 
-        void Chase()
+        void Chase() // If the character is a Zombie, chase after prey
         {
             navAgent.SetMovingTarget(characterTransform, 1);
-            Debug.Log(gameObject.name + " is in chase");
         }
     }
 
-    public void ChangeBehavior(int newBehavior)
+    public void ChangeBehavior(int newBehavior) // Change current character behavior, stop any behavior 0 resets
     {
         characterBehavior = newBehavior;
         StopCoroutine(CharacterBehavior());
         StartCoroutine(CharacterBehavior());
     }
 
-    public void TurnIntoZombie()
+    public void TurnIntoZombie() // Turn this character into a Zombie, increase it's speed and detection radius and change behavior
     {
         if (!IsZombie())
         {
-            GetComponent<SpriteRenderer>().color = Color.green;
             isZombie = true;
-            navAgent.SetSpeed(navAgent.moveSpeed + 40);
+            GetComponent<SpriteRenderer>().color = Color.green;
+            GetComponent<Rigidbody2D>().excludeLayers = excludedZombieLayers;
+            navAgent.SetSpeed(navAgent.GetMovementSpeed() + 40);
+            navAgent.StopFollowingMovingTarget();
+            gameObject.layer = 7;        
             detectionRadius.SetRadius(10);
+            StopCoroutine(CharacterBehavior());
+            ChangeBehavior(0);         
         }
     }
 
@@ -101,17 +107,17 @@ public class HumanCharacter : MonoBehaviour
         characterTransform = newCharacterTransform;
     }
 
-    public bool IsZombie()
+    public bool IsZombie() // Returns true if character is Zombie, returns false otherwise
     {
         return isZombie;
     }
 
-    public int GetBehavior()
+    public int GetBehavior() // Returns the current character behavior
     {
         return characterBehavior;
     }
 
-    void PositionClamp()
+    void PositionClamp() // Limit the character position inside the playable area limits
     {
         Vector3 charPos = transform.position;
 

@@ -1,52 +1,68 @@
+using System.Runtime.CompilerServices;
 using UnityEngine;
 using static UnityEngine.GraphicsBuffer;
 
 public class NavigationAgent : MonoBehaviour
 {
-    public float moveSpeed;
-    
-    Transform movingTarget;
-    int movingTargetDirection;
+    [Header("Agent Configuration")]
+    [SerializeField] float moveSpeed;
 
-    Vector3 faceTarget;
+    Rigidbody2D rb; Transform movingTarget; Vector3 faceTarget; int movingTargetDirection;
 
-    Rigidbody2D rb;
-
-    public void SetSpeed(float speed)
+    public void SetSpeed(float speed) // Set agent movement speed
     {
         moveSpeed = speed;
     }
 
-    public void SetTarget(Vector3 target)
+    public void SetTarget(Vector3 target) // Set agent target to travel to
     {
         faceTarget = target;
     }
 
-    public void SetMovingTarget(Transform target, int direction)
+    public void SetMovingTarget(Transform target, int direction) // Set agent target to a movable objetive, mostly another character
     {
         movingTarget = target;
         movingTargetDirection = direction;
     }
 
-    public void StopFollowingMovingTarget()
+    public void StopFollowingMovingTarget() // Unset agent target from a movable objevtive
     {
         movingTarget = null;
     }
 
-    void FixedUpdate()
+    public float GetMovementSpeed() // Returns current movement speed
+    {
+        return moveSpeed;
+    }
+
+    public Transform GetMovingTarget() // Returns current moving target
+    {
+        return movingTarget;
+    } 
+
+    void UpdateMovingTargetPosition() // If agent has a movable target, keep updating its position
     {
         if (movingTarget != null)
         {
             faceTarget = movingTarget.position;
         }
+    }
 
+    void CharacterMovement() // Face agent to objective and move torwards it's direction
+    {
         transform.up = faceTarget;
 
         if (transform.position != faceTarget)
         {
-            rb.linearVelocity = transform.up * moveSpeed * Time.deltaTime;
-            //rb.AddForce(transform.up * moveSpeed * Time.deltaTime, ForceMode2D.Impulse);
+            rb.linearVelocity = transform.right * moveSpeed * Time.deltaTime;
         }
+    }
+
+    void FixedUpdate()
+    {
+        UpdateMovingTargetPosition();
+
+        CharacterMovement();
     }
 
     private void Awake()

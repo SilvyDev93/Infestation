@@ -4,7 +4,7 @@ public class InfectionContact : MonoBehaviour
 {
     HumanCharacter characterSelf;
 
-    void OnCollisionEnter2D(Collision2D collision)
+    void OnCollisionEnter2D(Collision2D collision) // If this character makes contact with a Human while being a Zombie, infect the collided character too
     {
         if (collision.gameObject.layer == 6 && characterSelf.IsZombie() == true)
         {
@@ -13,8 +13,6 @@ public class InfectionContact : MonoBehaviour
             if (!characterOther.IsZombie())
             {
                 characterOther.TurnIntoZombie();
-                characterOther.ChangeBehavior(0);
-                characterSelf.ChangeBehavior(0);
             }           
         }
     }

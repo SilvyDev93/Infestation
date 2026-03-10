@@ -54,7 +54,8 @@ public class NavigationAgent : MonoBehaviour
 
         if (transform.position != faceTarget)
         {
-            rb.linearVelocity = transform.right * moveSpeed * Time.deltaTime;
+            rb.AddForce(transform.right * moveSpeed * Time.deltaTime);
+            //rb.linearVelocity = -transform.right * moveSpeed * Time.deltaTime;
         }
     }
 
